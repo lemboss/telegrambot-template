@@ -2,11 +2,8 @@ from typing import Callable, Awaitable, Dict, Any
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject
 
-from bot.infrastructure.database.db_container import Container
+from bot.infrastructure.database.db_container import container_factory
 from bot.infrastructure.database import get_session
-from bot.infrastructure.database.models import User, UserContest, RutubeModeration
-from bot.infrastructure.database.repositories import UserRepository, UserContestRepository, RutubeModerationRepository
-from bot.infrastructure.database.services import UserService, UserContestService
 
 class DBContainerMiddleware(BaseMiddleware):
     
@@ -17,18 +14,6 @@ class DBContainerMiddleware(BaseMiddleware):
             data: Dict[str, Any],
     ) -> Any:
         async with get_session() as session:        
-            container = Container(
-                session,
-                UserService,
-                UserRepository,
-                User,
-                UserContestService,
-                UserContestRepository,
-                UserContest,
-                RutubeModerationRepository,
-                RutubeModeration
-            )
-        
-        data.setdefault("db_container", container)
-        
-        return await handler(event, data)
+            data.setdefault("db_container", container_factory(session))
+            
+            return await handler(event, data)
